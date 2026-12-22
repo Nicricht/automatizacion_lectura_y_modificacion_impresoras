@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.xlsx
+*.xls
+*.xlsm
+*.pdf
+*.zip
+pendientes.json
+hechos.json
+resultados.json
+Registro_*.json
+Respaldo_*
