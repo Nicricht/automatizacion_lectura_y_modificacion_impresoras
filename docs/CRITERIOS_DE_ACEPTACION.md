@@ -1,5 +1,7 @@
 # Criterios de aceptación
 
+> **Vigencia:** la sección «Revisión vigente» al final de este documento prevalece sobre las disposiciones anteriores incompatibles. El texto inicial se conserva como antecedente de trazabilidad.
+
 **Estado:** escenarios de prueba propuestos, no ejecutados. Utilizar un **libro de ensayo**, nunca comenzar validaciones de escritura con el Excel productivo.
 
 Cada caso incluye requisito relacionado, condición previa, escenario, verificación y aprobación/rechazo.
@@ -125,3 +127,28 @@ Cada caso incluye requisito relacionado, condición previa, escenario, verificac
 
 ## Puerta de aprobación del MVP
 Solo podrá habilitarse la escritura productiva tras aprobar CA-009, CA-010, CA-011, CA-012, CA-016 y CA-017, además de las pruebas de funcionalidad aplicables. Si no existe escritura concurrente segura, el sistema debe limitarse a lectura, validación y reporte.
+
+## Revisión vigente de pruebas
+
+CA-003/004/005: incluir campos de identificación y anexos vacíos, además de técnicos; validar orden de ofertas y esquema; excluir fórmulas y ocupados.
+CA-006: hechos con fuente exacta y modelo; Python produce decisión reproducible mediante regla versionada.
+CA-007: ausencia de acreditación obligatoria con política oficial confirmada produce No cumple (no informado); si la política es ambigua o hay contradicción, reportar incidencia y no escribir. No existe estado Pendiente en resultados de evaluación.
+CA-008/009: validar y escribir valores tipados, incluidos textos de identificación/plazo, precios numéricos y observaciones técnicas autorizadas. Rechazar fórmulas inyectadas.
+CA-011/012: probar ventana exclusiva coordinada, cambio concurrente simulado, bloqueo por hash/solo lectura y sincronización visible al coautor.
+CA-015: reportar incidencias, no un tercer estado técnico.
+
+| ID | Prueba | Resultado esperado |
+|---|---|---|
+| CA-018 | Pantalla 7 pulgadas frente a mínimo 5, LCD TFT obligatorio no acreditado y regla de acreditación confirmada | No cumple con causa documental |
+| CA-019 | Todas las condiciones acreditadas | Cumple |
+| CA-020 | 1.5 kW máximo frente a 1500 W máximo | Cumple; promedio no sustituye máximo |
+| CA-021 | EPEAT Silver frente a Gold | No cumple |
+| CA-022 | Accesorio opcional incluido y acreditado / excluido | Cumple / No cumple si obligatorio |
+| CA-023 | Fila vacía sin asociación documental | Bloquear escritura |
+| CA-024 | Identificación y técnica del mismo proveedor en un lote | Asociación final verificada antes de guardar |
+| CA-025 | RUT, plazo declarado y precio decimal | Tipos correctos; sin redondeo arbitrario |
+| CA-026 | Color sin columna bruto | No crear columna ni escribir fuera del esquema |
+| CA-027 | Reejecutar mismos hechos y reglas | Misma decisión |
+| CA-028 | Respaldo, escritura COM y lectura posterior | Hash del respaldo coincide con origen; valores previstos verificados; datos ajenos intactos |
+
+Estos casos son especificaciones de prueba, no resultados ejecutados. Se conserva la puerta de aprobación original y se exige además aprobar los nuevos casos aplicables antes de producción.
