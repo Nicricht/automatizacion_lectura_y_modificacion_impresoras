@@ -1,5 +1,7 @@
 # Arquitectura técnica
 
+> **Vigencia:** la sección «Revisión vigente» al final de este documento prevalece sobre las disposiciones anteriores incompatibles. El texto inicial se conserva como antecedente de trazabilidad.
+
 **Estado:** propuesta sin implementar. **Inspección del repositorio:** se encontraba vacío, sin commits ni archivos de código. No existen funciones actuales verificadas que puedan reutilizarse.
 
 ## Objetivo y alcance
@@ -113,3 +115,38 @@ La carpeta de OneDrive ofrece una **ruta local sincronizada**, no una transacci�
 
 ## Coherencia
 RF-001 a RF-013 describen funciones; RNF-001 a RNF-019 definen atributos; CA-001 a CA-017 aportan verificaciones. Ningún componente se considera implementado hasta disponer de código y pruebas.
+
+## Arquitectura vigente del MVP
+
+La revisión sustituye el flujo de clasificación externa y el adaptador no seleccionado. Se mantiene un proceso local semiautomático: extracción documental manual o asistida autorizada, razonamiento determinista en Python y escritura segura mediante Excel COM. No se promete extracción autónoma de PDFs heterogéneos.
+
+```mermaid
+flowchart TD
+ A[Excel original OneDrive] --> B[Extractor openpyxl]
+ B --> C[pendientes.json]
+ D[Anexos y fichas autorizados] --> E[Hechos documentales normalizados]
+ C --> E
+ E --> F[Motor Python de reglas]
+ F --> G[resultados.json tipado]
+ F --> H[Incidencias fuera de Excel]
+ G --> I[Validación y revisión humana]
+ A --> I
+ I --> J[Respaldo y control de conflictos]
+ J --> K[Excel COM por PowerShell]
+ K --> A
+ K --> L[Verificación posterior y registro local]
+```
+
+### Componentes y contratos
+- evaluador_impresoras.py: CLI extraer, evaluar, validar, aplicar; lectura openpyxl, mapeo y validación, orquestación de COM por subprocess.
+- reglas_evaluacion.py: funciones puras para condiciones AND, mínimos/máximos, rangos, unidades y equivalencias autorizadas; reglas versionadas. Salida técnica binaria con observación opcional; incidencia bloqueante separada cuando no existe decisión fundamentada.
+- pendientes.json: esquema, huella, destinos vacíos e identidad original.
+- hechos.json: oferta y modelo, valores normalizados, evidencia y localización, condiciones y política aplicable; sin asumir equivalencias.
+- resultados.json: destino, tipo, valor, identidad original/final, evidencia, regla y causa. Identificación/plazo texto, precios números, técnica/ficha Cumple o No cumple.
+- respaldo y registro local: copia verificada antes de escritura, decisiones y comprobación posterior. No versionar datos reales.
+
+### Escritura
+Validar encabezados, orden de oferta, identidad final del lote, tipos, destinos vacíos y evidencia. Coordinar ventana exclusiva, cerrar libros de coautores y sincronizar. Verificar hash y respaldo; abrir COM, comprobar solo lectura y revalidar destinos; escribir únicamente valores autorizados, guardar, cerrar y releer. No usar openpyxl.save en producción. COM no elimina carreras por sí mismo; bloquear ante conflicto y exigir prueba de recuperación y sincronización. No alterar estructura ni hojas ajenas.
+
+### Estado y alcance
+La conexión COM y la modificación estructural de Color fueron reportadas exitosas por el operador. La integración completa de reglas, identificación y anexos, y las pruebas de seguridad productiva siguen por verificar. La arquitectura no requiere servidor, base de datos, API de IA ni nuevas dependencias. El tratamiento oficial de falta de acreditación y excepciones debe confirmarse antes de activar reglas correspondientes.
