@@ -1,5 +1,7 @@
 # Requerimientos no funcionales
 
+> **Vigencia:** la sección «Revisión vigente» al final de este documento prevalece sobre las disposiciones anteriores incompatibles. El texto inicial se conserva como antecedente de trazabilidad.
+
 **Estado:** requisitos de calidad propuestos para el MVP; pendientes de pruebas reales. No se encontró código en el repositorio. Las mediciones de rendimiento deben basarse en el volumen real antes de fijar umbrales.
 
 | ID | Categoría | Requisito verificable | Cómo comprobarlo |
@@ -33,3 +35,17 @@
 
 ## Condición de conformidad
 Cada requisito se considera satisfecho solo si su verificación se ejecuta con éxito. La escritura sobre el original se mantiene deshabilitada conceptualmente hasta aprobar pruebas de integridad, concurrencia y recuperación.
+
+## Revisión vigente
+
+- RNF-002/006: limitar cambios a todos los campos autorizados vacíos del registro, no solo técnicos; conservar estructura, formatos, fórmulas y validaciones.
+- RNF-007: validar por tipo de columna: identificación y plazo como texto, precios como números finitos no negativos, evaluación técnica y ficha como Cumple o No cumple con observación documentada opcional. No escribir Pendiente. Incidencias sin decisión se reportan fuera del Excel.
+- RNF-009: Excel COM no garantiza coautoría segura. Exigir ventana exclusiva coordinada, cierre de Excel por los coautores, sincronización, comprobación de solo lectura y huella antes de guardar; bloquear ante conflicto. Probar recuperación y sincronización.
+- RNF-010/011/012: separar extracción, normalización, motor determinista, validación y escritura; Python estándar, openpyxl para lectura y PowerShell/Excel COM para escritura. CLI extraer, evaluar, validar y aplicar; sin API de IA ni dependencias nuevas innecesarias.
+- RNF-015: ruta configurable; escritura requiere Windows y Excel de escritorio, no se promete portabilidad multiplataforma de COM.
+- RNF-018/019: trazabilidad de hechos, reglas, causas (incumplimiento técnico o falta de acreditación), respaldo con hash y registro local posterior.
+- RNF-020 Determinismo: mismos hechos y versión de reglas producen iguales resultados; comprobar con pruebas unitarias.
+- RNF-021 Calidad: rechazar equivalencias no justificadas, unidades incompatibles, hechos contradictorios y valores de texto que puedan interpretarse como fórmulas.
+- RNF-022 Simplicidad: no servidor, base de datos ni interfaz adicional; reutilizar scripts existentes. No afirmar rendimiento sin medición.
+
+La extracción y escritura estructural COM han sido reportadas como ejecutadas localmente; esto no acredita la prueba integral del evaluador ni la seguridad de coautoría.
