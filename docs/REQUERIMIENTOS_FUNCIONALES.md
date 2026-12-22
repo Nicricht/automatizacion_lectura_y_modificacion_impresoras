@@ -1,5 +1,7 @@
 # Requerimientos funcionales
 
+> **Vigencia:** la sección «Revisión vigente» al final de este documento prevalece sobre las disposiciones anteriores incompatibles. El texto inicial se conserva como antecedente de trazabilidad.
+
 **Proyecto:** Automatización de lectura y evaluación de impresoras.  
 **Estado:** especificación propuesta, sin implementación verificada. El repositorio estaba vacío al inspeccionarlo.  
 **Alcance confirmado:** únicamente las hojas `ImpresorasBN` e `Impresora Color`. Las celdas evaluadas contendrán exactamente `Cumple` o `No cumple`. No intervenir `Escáner` ni `Resumen`.
@@ -130,3 +132,34 @@ Prioridad **Alta**: indispensable para el MVP; **Media**: mejora posterior. Pyth
 3. Autorización institucional de procesamiento en ChatGPT.
 4. Mecanismo seguro de escritura compartida en OneDrive.
 5. Método para conservar la evidencia sin modificar hojas ni columnas ajenas.
+
+## Revisión vigente: registro integral y motor determinista
+
+Esta revisión sustituye las restricciones anteriores de alcance exclusivamente técnico y de clasificación por ChatGPT. Los identificadores originales se conservan.
+
+- RF-003: asociar oferta, número, proveedor, RUT, marca y modelo con evidencia del orden; nunca asignar filas arbitrariamente.
+- RF-004/005: inventariar vacíos de identificación, técnicos y anexos; exportar esquema, identidad, estado original y huella del libro.
+- RF-006: extraer hechos documentales normalizados por oferta, con archivo, página/localización y fragmento; extracción manual asistida opcional, sin API de IA.
+- RF-007: Python decide mediante condiciones obligatorias AND, comparaciones mínimas/máximas, rangos, unidades normalizadas y equivalencias acreditadas permitidas. Un incumplimiento demostrado produce No cumple. Ausencia de acreditación produce No cumple (no informado) únicamente cuando la regla oficial aplicable exige acreditación. No generalizar excepciones observadas en evaluaciones manuales. Contradicciones o reglas no confirmadas bloquean la escritura del caso y generan incidencia, no un tercer estado de evaluación.
+- RF-008/009: generar e importar resultados tipados con valor, evidencia, regla, justificación y destino; validar duplicados, identidad, esquema, tipos y ausencia de fórmulas inyectadas.
+- RF-010/011: escribir exclusivamente destinos vacíos autorizados mediante Excel COM en ventana coordinada sin coautores, respaldo verificado y revalidación de huella e identidad; verificar después de guardar. No habilitar producción hasta superar criterios de seguridad.
+- RF-012/013: reportar aplicados, omitidos, incidencias y conflictos; reejecución sin sobrescritura.
+- RF-014: completar empresa, RUT (texto), marca y modelo acreditados; permitir identificación y evaluación en un mismo lote con identidad final validada.
+- RF-015: extraer plazo de entrega del anexo 4 conservando unidad, rango y condición declarada; aplicar rechazo solo conforme a bases.
+- RF-016: evaluar ficha descriptiva del anexo 5 según reglas oficiales.
+- RF-017: extraer precios netos y brutos del anexo 6 como números, sin inventar, redondear arbitrariamente ni confundir totales y precios unitarios.
+- RF-018: permitir observaciones técnicas documentadas entre paréntesis tras Cumple o No cumple; conservar valor original de evidencia y motivo separado.
+- RF-019: registrar localmente cada decisión y modificación, respaldo y verificación posterior.
+
+### Mapeo autorizado del esquema actual
+| Campo | BN | Color |
+|---|---|---|
+| Número (solo lectura) | A | A |
+| Identificación | B:E | B:E |
+| Técnica | F:Y | F:AA |
+| Plazo | Z | AB |
+| Ficha | AA | AC |
+| Neto | AB | AD |
+| Bruto | AC | No existe |
+
+Validar encabezados antes de usar coordenadas. No agregar columnas ni modificar Escáner o Resumen. El universo previsto es 14 filas por hoja, sujeto a validación del libro actual. No implica que todas estén vacías.
