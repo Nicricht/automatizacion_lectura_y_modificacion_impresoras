@@ -1,0 +1,18 @@
+name: Pruebas de evidencia técnica
+on:
+  push:
+    branches:
+      - feature/evaluador-impresoras
+  workflow_dispatch:
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Ejecutar pruebas sintéticas sin datos institucionales
+        run: python -m unittest discover -s tests -v
