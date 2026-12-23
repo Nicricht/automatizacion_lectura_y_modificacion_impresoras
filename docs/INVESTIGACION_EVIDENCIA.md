@@ -9,7 +9,7 @@ La rama incorpora `investigacion_evidencia.py`, un módulo **solo de lectura y r
 - Rechaza fuentes del modelo incorrecto, URLs web sin HTTPS, fragmentos sin localización y unidades incompatibles.
 - Distingue accesorios opcionales sin inclusión acreditada y detecta resultados contradictorios.
 - Registra el detalle por condición, fragmento y fuente en JSON local ignorado por Git.
-- **No descarga ni busca páginas automáticamente**: `consultas()` ofrece enlaces de búsqueda; cada evidencia debe verificarse y transcribirse, sin publicar datos de ofertas.
+- El módulo de clasificación no hace búsquedas por sí solo. El nuevo `buscar_especificaciones.py` descubre páginas públicas mediante Bing RSS y obtiene fragmentos candidatos del dominio oficial indicado; no acredita requisitos automáticamente.
 - No transforma la ausencia de evidencia en incumplimiento técnico. `--politica-ausencia` permite emitir `No cumple` por falta de acreditación **solo si la política institucional correspondiente está aprobada**.
 
 ## Ejecución
@@ -50,7 +50,7 @@ El resultado se guarda en `investigacion_resultados.json`, sin tocar el Excel. E
 
 ## Límites importantes
 
-1. Este módulo aún no convierte PDFs automáticamente a hechos ni realiza crawling web. Una implementación posterior puede incorporar lectura local con PyMuPDF y búsquedas públicas contra dominios oficiales, con comprobación estricta de modelo y configuración; tales búsquedas no se deben declarar realizadas si no lo fueron.
+1. Los scripts aún no convierten PDFs automáticamente en hechos ni unen por sí solos los candidatos web con las condiciones de `hechos.json`. La búsqueda web depende de un servicio público sin garantía de disponibilidad y no debe considerarse una verificación documental.
 2. La coincidencia del modelo elimina espacios y signos, pero no verifica equivalencia de SKU regional o configuración: si el documento carece de código exacto o mezcla variantes, debe tratarse como revisión manual.
 3. Las pruebas de integración COM, OneDrive y coincidencia documental de ofertas reales siguen pendientes.
 4. Para una evaluación completa, cada oferta/criterio debe estar representado en `casos`; este módulo no crea automáticamente casos desde `pendientes.json`.
@@ -59,3 +59,19 @@ El resultado se guarda en `investigacion_resultados.json`, sin tocar el Excel. E
 ## Puerta de producción
 
 No ejecutar `aplicar --produccion` sobre OneDrive hasta comprobar en un libro sintético CA-009/010/011/012/016/017 y el error anterior de «Escritura no verificada». Nunca restaurar automáticamente archivos compartidos ni alterar evaluaciones existentes.
+
+## Búsqueda y reporte completo (nuevos módulos)
+
+La búsqueda transmite únicamente marca, modelo y requisito públicos. No transmite RUT, empresas oferentes, Excel ni anexos.
+
+```powershell
+python buscar_especificaciones.py --marca Canon --modelo "MODELO-PRUEBA" --requisito "memoria RAM" --dominio canon.com
+python evaluador_impresoras.py extraer
+python reporte_integral.py
+```
+
+El primer comando intenta hallar páginas oficiales públicas y escribe `investigacion_cache.json`. Sus resultados son **candidatos no acreditados**. El segundo comando es el extractor existente, que necesita la ruta del Excel configurada y solo lee. El tercero crea `reporte_integral.json`, con una entrada por celda en `pendientes.json`. Para procesar evidencias verificadas, usar `--evidencias investigacion_entrada.json` con un objeto cuyas claves sean IDs de celdas y cuyos valores sean listas de evidencias normalizadas.
+
+La búsqueda en vivo todavía no tiene pruebas externas reproducibles en el entorno de desarrollo. Una respuesta de búsqueda vacía o bloqueada no demuestra que el fabricante no publique información. Los PDFs y su paginación requieren una etapa de extracción local adicional.
+
+**No hay escritura automática de los resultados en el Excel**. Esa función continúa bajo la puerta de seguridad existente y el error de verificación reportado.
