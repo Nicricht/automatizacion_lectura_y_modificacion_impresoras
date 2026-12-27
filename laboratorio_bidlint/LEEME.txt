@@ -1,0 +1,5 @@
+Laboratorio ficticio. No usar para adjudicar.
+Ejecutar desde la carpeta extraída con entorno virtual activo:
+bidlint rank requerimientos.xlsx Proveedor_*.pdf --output resultados_base.xlsx
+bidlint rank requerimientos.xlsx Proveedor_*.pdf --aliases aliases.json --output resultados_alias.xlsx
+Comparar cada requisito con pauta.csv. No convertir ausencia o contradicción en cumplimiento. Los alias son candidatos, no garantizan extracción ni traducción de valores. Wi-Fi es una prueba cualitativa.

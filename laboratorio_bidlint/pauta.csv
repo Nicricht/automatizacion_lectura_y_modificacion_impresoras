@@ -1,0 +1,15 @@
+﻿Proveedor,RAM,Pantalla,Potencia,Garantia,WiFi,Nota
+01,Cumple,Cumple,Cumple,Cumple,Cumple,Control
+02,Cumple,Cumple,Cumple,Cumple,Cumple,Alias
+03,Cumple,Cumple,Cumple,Cumple,Cumple,Español
+04,Cumple,Cumple,Cumple,Cumple,Cumple,Conversion decimal y 12 meses por año
+05,Cumple,Cumple,Cumple,No acreditado,Cumple,Garantia ausente
+06,No cumple,Cumple,Cumple,Cumple,No cumple,Accesorio expresamente no incluido
+07,No cumple,Cumple,Cumple,Cumple,No cumple,Solo modelo A
+08,Contradiccion,Cumple,Cumple,Cumple,Cumple,RAM incompatible en misma oferta
+09,Cumple,Cumple,Cumple,Cumple,Cumple,Igualdad en limites inclusivos
+14,Cumple,Cumple,Cumple,Cumple,Cumple,Formato decimal chileno
+15,Cumple,Cumple,Cumple,Cumple,Cumple,Escaneado: solo despues de OCR
+16,Cumple,Cumple,Cumple,Cumple,Cumple,Evidencia repartida en dos PDF
+18,Cumple,Cumple,Cumple,Cumple,Cumple,Solo tras mapear Excel horizontal
+17,No cumple,Cumple,Cumple,Cumple,No cumple,Solo LAB-700; no mezclar LAB-700X

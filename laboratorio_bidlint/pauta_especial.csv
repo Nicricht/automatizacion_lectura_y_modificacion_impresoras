@@ -1,0 +1,24 @@
+﻿caso,oferta,requisito,resultado_esperado,justificacion
+10,10A,RAM,No cumple,1 GB no supera 1 GB
+10,10A,Maximum power,No cumple,1500 W no es menor que 1500 W
+10,10A,Warranty,No cumple,24 no es exactamente 12 meses
+10,10A,Display size,Cumple,10 esta dentro del rango inclusivo
+10,10B,RAM,Cumple,2 > 1 GB
+10,10B,Maximum power,Cumple,1400 < 1500 W
+10,10B,Warranty,Cumple,12 meses exactos
+10,10B,Display size,Cumple,5 esta dentro del rango inclusivo
+11,11A,Display,Cumple,Las tres condiciones demostradas
+11,11B,Display,No cumple,OLED no satisface LCD TFT
+12,12A,Connectivity,Cumple,Ethernet incluido
+12,12B,Connectivity,No cumple,Ninguna alternativa incluida
+13,13,Display technology,Cumple,LCD TFT
+13,13,Storage type,No cumple,HDD no es SSD
+13,13,Ethernet included,Cumple,Si
+19,HL-L2405W,Memory (std.),Cumple,64 MB; ficha oficial p. 2
+19,HL-L2405W,Automatic Duplex Capability,No cumple,No; ficha oficial p. 2
+20,PC,RAM,Cumple,32 GB
+20,PC,Storage,Cumple,1 TB = 1000 GB decimal
+20,PC,Storage type,Cumple,SSD
+20,MOVIL,RAM,Cumple,8 GB
+20,MOVIL,Storage,Cumple,256 GB
+20,MOVIL,Battery capacity,No cumple,3500 < 4000 mAh
