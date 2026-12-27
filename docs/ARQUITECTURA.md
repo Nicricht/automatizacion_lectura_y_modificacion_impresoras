@@ -1,6 +1,8 @@
 # Arquitectura técnica
 
-> **Vigencia:** la sección «Revisión vigente» al final de este documento prevalece sobre las disposiciones anteriores incompatibles. El texto inicial se conserva como antecedente de trazabilidad.
+> **Vigencia:** la revisión fechada 27-12-2026 prevalece para el nuevo motor genérico; las secciones anteriores conservan el diseño histórico y las obligaciones de seguridad del adaptador Excel legado. No se consideran ya implementadas las propuestas nuevas.
+
+## Antecedente histórico — especificación inicial
 
 **Estado:** propuesta sin implementar. **Inspección del repositorio:** se encontraba vacío, sin commits ni archivos de código. No existen funciones actuales verificadas que puedan reutilizarse.
 
@@ -150,3 +152,63 @@ Validar encabezados, orden de oferta, identidad final del lote, tipos, destinos 
 
 ### Estado y alcance
 La conexión COM y la modificación estructural de Color fueron reportadas exitosas por el operador. La integración completa de reglas, identificación y anexos, y las pruebas de seguridad productiva siguen por verificar. La arquitectura no requiere servidor, base de datos, API de IA ni nuevas dependencias. El tratamiento oficial de falta de acreditación y excepciones debe confirmarse antes de activar reglas correspondientes.
+
+## Revisión 27-12-2026 — arquitectura objetivo desacoplada del Excel
+
+El código legado existe y se conserva; la descripción inicial del repositorio vacío es histórica. El flujo actual verificado por inspección en la rama de laboratorio es:
+
+- [evaluador_impresoras.py](../evaluador_impresoras.py): inspeccionar/extraer → pendientes.json con encabezados, filas, celdas, huella; reglas por hoja/columna y filas delimitadas; construir_resultados/evaluar/validar → JSON; aplicar → respaldo, COM y verificación posterior. No extrae PDFs.
+- [reglas_evaluacion.py](../reglas_evaluacion.py): REGLAS, numero, unidad_esperada, normalizar, comparar, evaluar_tecnico: AND de condiciones booleanas y numéricas; hoy está acoplado a claves como ram_gb y columnas de impresora. La ausencia sin política y la contradicción generan Incidencia; comparar solo implementa min, max, igual, referencia (no un DSL genérico).
+- [investigacion_evidencia.py](../investigacion_evidencia.py): modelo_coincide, fuente_valida, clasificar reciben hechos estructurados; no extraen hechos de frases. Clasifican estado de evidencia y decisión Excel por separado. Coincidencia textual no demuestra SKU/configuración; prioridad declarada no autoriza ignorar conflicto.
+- [buscar_especificaciones.py](../buscar_especificaciones.py): candidatos_rss, descargar_texto, buscar, control de dominio y HTTPS; devuelve fragmentos candidatos, no hechos acreditados automáticamente.
+- [reporte_integral.py](../reporte_integral.py): generar, reporte de cada pendiente; separa evidencia de decisiones y de escritura.
+- Bidlint 1.2.1: herramienta externa de laboratorio, no es todavía importada por nuestros módulos. Sus salidas no son decisiones institucionales. Ver [laboratorio](LABORATORIO_Y_DECISIONES.md).
+
+Arquitectura objetivo modular (propuesta; implementar incrementalmente):
+
+~~~mermaid
+flowchart TD
+ A[Requisitos manuales o Excel] --> B[Requisitos estructurados confirmados]
+ C[Ofertas y PDFs] --> D[Identidad exacta y extracción de candidatos]
+ D --> E[Normalización y validación de evidencia]
+ B --> E
+ E --> F{Evidencia suficiente}
+ F -->|No y permitido| G[Investigación pública y caché]
+ G --> E
+ F -->|Agotada o ambigua| H[Incidencia y justificación]
+ F -->|Sí| I[Comparación determinista]
+ H --> J[Resultados y resumen de cobertura]
+ I --> J
+ J --> K[Interfaz y Excel generado]
+ J --> L[Adaptador legado de escritura protegida]
+~~~
+
+La investigación debe tener límite explícito de intentos/tiempo y evitar bucles; los candidatos web se validan antes de regresar al motor.
+
+### Modelo conceptual mínimo (no equivale a tablas SQL)
+
+~~~mermaid
+erDiagram
+ EVALUACION ||--o{ REQUERIMIENTO : define
+ REQUERIMIENTO ||--|{ CONDICION : agrupa
+ EVALUACION ||--o{ OFERTA : recibe
+ PROVEEDOR ||--o{ OFERTA : presenta
+ OFERTA ||--|{ PRODUCTO_OFERTADO : contiene
+ OFERTA ||--o{ DOCUMENTO : adjunta
+ PRODUCTO_OFERTADO ||--o{ HECHO : declara
+ HECHO ||--|{ EVIDENCIA : respalda
+ PRODUCTO_OFERTADO ||--o{ RESULTADO : obtiene
+ REQUERIMIENTO ||--o{ RESULTADO : evalua
+~~~
+
+Identificadores estables de evaluación, oferta, producto y requisito; una combinación producto/requisito tiene un resultado. Marca/modelo/SKU/configuración son atributos de identidad del producto; no confundir producto catálogo con oferta. Condición: característica canónica, tipo, operador, valor y unidad. Evidencia: fuente, página/fragmento, URL si aplica, pertinencia de variante, estándar/opcional/inclusión y admisibilidad; documento puede respaldar varios hechos. Vincular hechos a evidencia y resultados a hechos/condiciones por identificadores, no duplicar datos innecesariamente. No convertir todas las entidades en tablas: listas/diccionarios o dataclasses en memoria, JSON temporal y Excel entrada/salida; sin historial permanente. Cantidades, porcentaje, posición e indicador elegible se calculan, no se almacenan como verdad independiente. Exportar bajo demanda; mantener justificación en el archivo entregado o JSON local autorizado.
+
+### Fronteras de componentes
+
+1. Core puro: catálogo de unidades y función de conversión; operadores/condiciones; resolución de evidencia y agregación, sin PDF, Excel, red ni interfaz.
+2. Adaptadores: extractor PDF y lector XLSX (mapeo explícito y validación); salida de candidatos con trazabilidad, no decisiones. Investigar extracción por palabras/coordenadas, no un parser universal improvisado.
+3. Investigación pública opcional: reutilizar búsqueda y clasificación, reforzar sus límites, evitar red si datos suficientes.
+4. Presentación: CLI primero para pruebas; interfaz ligera posterior para carga, resultados, exportación. No elige un único ganador.
+5. Excel: generar copia/nuevo libro con detalle y resumen; edición del original legado solo bajo puerta de seguridad. No cambiar su flujo COM en este incremento.
+
+No se selecciona todavía una biblioteca PDF definitiva; PyMuPDF tiene resultado prometedor pero requiere revisión de licencia/distribución y corpus amplio. No instalar ni adoptar Pint por defecto. Ver decisiones y mediciones en [LABORATORIO_Y_DECISIONES.md](LABORATORIO_Y_DECISIONES.md).

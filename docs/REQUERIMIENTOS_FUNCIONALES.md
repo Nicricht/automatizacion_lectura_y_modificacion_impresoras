@@ -1,6 +1,8 @@
 # Requerimientos funcionales
 
-> **Vigencia:** la sección «Revisión vigente» al final de este documento prevalece sobre las disposiciones anteriores incompatibles. El texto inicial se conserva como antecedente de trazabilidad.
+> **Vigencia:** la revisión fechada 27-12-2026 prevalece para el nuevo motor genérico; las secciones anteriores conservan el diseño histórico y las obligaciones de seguridad del adaptador Excel legado. No se consideran ya implementadas las propuestas nuevas.
+
+## Antecedente histórico — especificación inicial
 
 **Proyecto:** Automatización de lectura y evaluación de impresoras.  
 **Estado:** especificación propuesta, sin implementación verificada. El repositorio estaba vacío al inspeccionarlo.  
@@ -163,3 +165,45 @@ Esta revisión sustituye las restricciones anteriores de alcance exclusivamente 
 | Bruto | AC | No existe |
 
 Validar encabezados antes de usar coordenadas. No agregar columnas ni modificar Escáner o Resumen. El universo previsto es 14 filas por hoja, sujeto a validación del libro actual. No implica que todas estén vacías.
+
+## Revisión 27-12-2026 — motor genérico eficiente
+
+Los RF-001 a RF-019 siguen aplicando al adaptador legado en su ámbito. Para el nuevo flujo no se fija una categoría, hoja ni coordenada. ChatGPT no forma parte del funcionamiento. El Excel institucional es referencia, no modelo de datos obligatorio. Los RF siguientes son **alcance acordado o propuesto, no implementación certificada**.
+
+| ID | Requisito funcional | Prioridad / estado |
+|---|---|---|
+| RF-020 | Crear, editar y eliminar requisitos dinámicos (característica, tipo, operador, valor, unidad, agrupación) manualmente o importándolos de Excel; pedir confirmación de mapeos/operadores ambiguos. | Alta / acordado |
+| RF-021 | Registrar proveedores, ofertas, marca, modelo exacto/SKU, configuración y documentos; permitir múltiples productos y documentos por oferta sin mezclar identidades. | Alta / acordado |
+| RF-022 | Extraer candidatos de documentos locales por estructura y texto, conservar fragmento, página y origen; localizar por etiquetas/alias, detectar falta de texto y errores de extracción. No asumir que cualquier PDF es interpretable. | Alta / propuesto |
+| RF-023 | Investigar información faltante únicamente si se permite; usar fuentes jerarquizadas, consultas públicas mínimas, caché, modelo exacto y configuración, y conservar URL y localización. | Alta / acordado; búsqueda integrada pendiente |
+| RF-024 | Validar evidencia suficiente según [reglas de negocio](REGLAS_DE_NEGOCIO.md); distinguir estándar, opcional, contradicción y falta de acreditación; conservar incidencias y justificación de cada requisito. | Alta / acordado |
+| RF-025 | Comparar datos tipados mediante operadores numéricos, categóricos y booleanos, conjuntos/rangos y grupos AND/OR; interpretar expresiones ambiguas solo tras confirmación. | Alta / acordado; semántica detallada propuesta |
+| RF-026 | Consolidar resultados individuales binarios finales con estado de evidencia separado; pendientes de resolución deben constar explícitamente y no habilitar cierre definitivo. | Alta / acordado |
+| RF-027 | Calcular total, cumplidos, no cumplidos, porcentaje sobre todos los requisitos evaluables confirmados (incluir los no resueltos en el denominador); ordenar descendente, empates sin desempate arbitrario, destacar todos y solo los elegibles técnicos; avisar si ninguno. | Alta / acordado |
+| RF-028 | Mostrar resultados, detalle y motivos, filtrar elegibles, previsualizar y generar Excel descargable con detalle, resumen ordenado, evidencias y destacados accesibles (texto y color). | Alta / acordado |
+| RF-029 | Importar Excel con encabezados dinámicos; si es compartido conservar fórmula, datos y orden originales, generar resumen separado/copia y mantener la puerta de seguridad RF-010/011 para cualquier modificación del original. | Alta / acordado |
+| RF-030 | Normalizar unidades con un conversor determinista puro, reutilizable, sin depender de hoja, impresora o proveedor. | Alta / siguiente incremento |
+
+### Desglose RF-030 — especificación de normalización
+
+| ID | Comportamiento requerido |
+|---|---|
+| RF-U01 | Recibir valor, unidad de origen y unidad destino. |
+| RF-U02 | Admitir solo números finitos no negativos; rechazar booleanos y texto. |
+| RF-U03 | Consultar catálogo explícito de familia y factor base. |
+| RF-U04 | Resolver alias expresamente autorizados, recortando espacios exteriores. |
+| RF-U05 | Preservar mayúsculas significativas (Mb ≠ MB). |
+| RF-U06 | Rechazar unidades desconocidas aun cuando origen = destino. |
+| RF-U07 | Rechazar conversiones entre familias incompatibles. |
+| RF-U08 | Calcular valor × factor origen / factor destino, con control de no finitos y desbordamiento; evitar intermediarios innecesarios. |
+| RF-U09 | Admitir conversiones bidireccionales autorizadas. |
+| RF-U10 | Devolver identidad para unidades conocidas iguales. |
+| RF-U11 | Garantizar salida numérica finita no negativa; no redondear arbitrariamente. |
+| RF-U12 | Comunicar errores descriptivos mediante ValueError (incluido destino u origen ausente). |
+| RF-U13 | Conservar contrato normalizar(v, u, destino) y reutilizar numero(v). |
+| RF-U14 | Conservar todas las equivalencias válidas preexistentes (ver CA-U14). |
+| RF-U15 | Mantener rechazo ipm ↔ ppm y otras equivalencias semánticamente injustificadas. |
+
+**Fuera de alcance:** cuentas, historial permanente, base de datos obligatoria, ranking ponderado, elección manual o automática de un único ganador, adjudicación, uso de LLM e IA de pago/local. La interfaz y exportación genérica son funcionalidades posteriores al núcleo; no se implementan en esta rama documental.
+
+Ver [criterios de aceptación](CRITERIOS_DE_ACEPTACION.md), [arquitectura](ARQUITECTURA.md) y [estado y plan](estado-evaluador.md).
