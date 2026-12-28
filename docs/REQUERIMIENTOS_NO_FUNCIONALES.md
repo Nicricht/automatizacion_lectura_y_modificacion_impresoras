@@ -1,6 +1,8 @@
 # Requerimientos no funcionales
 
-> **Vigencia:** la sección «Revisión vigente» al final de este documento prevalece sobre las disposiciones anteriores incompatibles. El texto inicial se conserva como antecedente de trazabilidad.
+> **Vigencia:** la revisión fechada 27-12-2026 prevalece para el nuevo motor genérico; las secciones anteriores conservan el diseño histórico y las obligaciones de seguridad del adaptador Excel legado. No se consideran ya implementadas las propuestas nuevas.
+
+## Antecedente histórico — especificación inicial
 
 **Estado:** requisitos de calidad propuestos para el MVP; pendientes de pruebas reales. No se encontró código en el repositorio. Las mediciones de rendimiento deben basarse en el volumen real antes de fijar umbrales.
 
@@ -49,3 +51,37 @@ Cada requisito se considera satisfecho solo si su verificación se ejecuta con �
 - RNF-022 Simplicidad: no servidor, base de datos ni interfaz adicional; reutilizar scripts existentes. No afirmar rendimiento sin medición.
 
 La extracción y escritura estructural COM han sido reportadas como ejecutadas localmente; esto no acredita la prueba integral del evaluador ni la seguridad de coautoría.
+
+## Revisión 27-12-2026 — calidad del nuevo motor
+
+**Máxima efectividad + mínima complejidad + mínimo consumo de recursos + independencia de inteligencia artificial.** La restricción de no interfaz de RNF-022 se mantiene para el núcleo y CLI legado, no prohíbe la interfaz ligera posterior acordada.
+
+| ID | Requisito no funcional | Verificación |
+|---|---|---|
+| RNF-023 | Cero tokens, sin LLM ni modelos IA en ejecución, sin GPU dedicada, sin servicios de pago obligatorios; operar localmente sin red para evaluación de evidencia disponible. | Inspección de dependencias y prueba offline. La investigación web autorizada es una etapa separada y opcional. |
+| RNF-024 | KISS, YAGNI, DRY: reutilizar código, dependencias mínimas, no base de datos/servidor obligatorios ni historial persistente. | Revisión de diseño y dependencias. |
+| RNF-025 | Exactitud antes que cobertura: no aceptar un falso Cumple, no inventar valores, conservar causa, evidencia, versión de regla, modelo y configuración. | Pautas de laboratorio y pruebas negativas. |
+| RNF-026 | Mismo conjunto de hechos/política y versión → mismos resultados, inclusive orden estable para empates sin jerarquía técnica inventada. | Repetición; auditoría de resultado. |
+| RNF-027 | Medir tiempo real, RSS máxima y exactitud por escenario con hardware/versión iguales; no extrapolar mediciones aisladas. | Protocolo en [laboratorio y decisiones](LABORATORIO_Y_DECISIONES.md). |
+| RNF-028 | Proteger información institucional: no publicar ofertas reales ni rutas; consultas web solo con campos públicos autorizados; exportar a archivo nuevo por defecto. | Prueba con datos sintéticos, revisión de salida, permisos y Git. |
+| RNF-029 | Motor portable y reutilizable por categoría, sin referencias a columnas fijas ni COM; COM permanece específico de Windows/Excel para el legado. | Pruebas de core en Linux y Windows; integración separada. |
+
+### RNF-U — calidad del incremento RF-030
+
+Los límites numéricos siguientes son **objetivos propuestos de aceptación**, no resultados ya demostrados.
+
+| ID | Condición verificable |
+|---|---|
+| RNF-U01 | Mediana ≤ 0,10 s para 10 000 conversiones MHz→GHz, cinco procesos completos en el mismo EC2/base comparable (incluye arranque). |
+| RNF-U02 | RSS máxima ≤ 20 MiB en cada una de esas cinco ejecuciones; registrar entorno y método. |
+| RNF-U03 | Sin dependencias nuevas para el conversor; biblioteca estándar y código existente. |
+| RNF-U04 | Cero tokens y sin IA; RNF-U05: cero servicios pagados obligatorios. |
+| RNF-U06 | Sin red ni GPU para convertir. |
+| RNF-U07 | Separar catálogo, aliases y algoritmo, sin duplicar factores por pares. |
+| RNF-U08 | Añadir unidades autorizadas mediante catálogo, sin cambiar algoritmo general. |
+| RNF-U09 | Determinismo; RNF-U10: precisión verificada con tolerancia explícita y sin redondeo arbitrario. |
+| RNF-U11 | No leer/escribir Excel, PDF ni archivos de oferta durante conversión. |
+| RNF-U12 | Verificar Python 3.12 Ubuntu (entorno observado) y Windows; no subir sin necesidad el mínimo histórico Python 3.9, compatibilidad a probar. |
+| RNF-U13 | Mantener las 16 pruebas preexistentes en verde. |
+| RNF-U14 | Trabajar en rama independiente, cambios acotados, no main. |
+| RNF-U15 | Evitar sobreingeniería: sin Pint obligatorio, servidor o persistencia para un cálculo puro. |

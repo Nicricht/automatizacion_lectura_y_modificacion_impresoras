@@ -1,6 +1,8 @@
 # Criterios de aceptación
 
-> **Vigencia:** la sección «Revisión vigente» al final de este documento prevalece sobre las disposiciones anteriores incompatibles. El texto inicial se conserva como antecedente de trazabilidad.
+> **Vigencia:** la revisión fechada 27-12-2026 prevalece para el nuevo motor genérico; las secciones anteriores conservan el diseño histórico y las obligaciones de seguridad del adaptador Excel legado. No se consideran ya implementadas las propuestas nuevas.
+
+## Antecedente histórico — especificación inicial
 
 **Estado:** escenarios de prueba propuestos, no ejecutados. Utilizar un **libro de ensayo**, nunca comenzar validaciones de escritura con el Excel productivo.
 
@@ -152,3 +154,66 @@ CA-015: reportar incidencias, no un tercer estado técnico.
 | CA-028 | Respaldo, escritura COM y lectura posterior | Hash del respaldo coincide con origen; valores previstos verificados; datos ajenos intactos |
 
 Estos casos son especificaciones de prueba, no resultados ejecutados. Se conserva la puerta de aprobación original y se exige además aprobar los nuevos casos aplicables antes de producción.
+
+## Revisión 27-12-2026 — criterios del núcleo genérico
+
+No se declara aprobada ninguna prueba nueva por esta actualización. Los resultados históricos se registran en [laboratorio](LABORATORIO_Y_DECISIONES.md). Son puertas distintas: el núcleo requiere demostrar exactitud antes de integrar PDF/Excel; la escritura productiva legado conserva su puerta anterior.
+
+| ID | RF relacionado | Dado / cuando / entonces |
+|---|---|---|
+| CA-G01 | RF-020/029 | Requisitos nuevos de PC/celular/impresora, al importar o ingresar se construye el mismo esquema dinámico; operador/encabezado ambiguo solicita confirmación y no se adivina. |
+| CA-G02 | RF-021/022 | PDF de una página con dos columnas y zona promocional: extraer 64 MB y dúplex No, fuente y página física 1; no extraer texto vecino ni perder negación; escaneado sin OCR produce diagnóstico explícito. |
+| CA-G03 | RF-023/024 | PDF insuficiente y fuente web admisible exacta: recuperar hecho y URL; si opcional sin inclusión, variante distinta, fuente no permitida, fallo de red o contradicción, no acreditar falsamente. Repetición usa caché válida. |
+| CA-G04 | RF-025/030 | Casos 10–13 y 20 según pautas: operadores estrictos, exactos, rango, grupos AND/OR, categorías y booleanos; 1 TB ≥512 GB sí, exactamente 512 GB no; no convertir potencia media en máxima. |
+| CA-G05 | RF-026 | Ausencia con política aprobada y búsqueda agotada → No cumple por no acreditado; sin política, contradicción o ambigüedad → incidencia registrada, no cierre definitivo; todos los requisitos tienen motivo. |
+| CA-G06 | RF-027 | A=10/10, B=10/10, C=8/10, D=9/10: ordenar A/B empatados, D, C; solo A/B destacados. Con 9/10 y menores únicamente, indicar ningún elegible. N=0 bloquea; 4 PASS + 1 REVIEW = 80% acreditado, no 100% ni definitivo. |
+| CA-G07 | RF-025/027 | Pantalla agrupada en un requisito con tres condiciones: dos cumplen/una falla → 0/1; mismo conjunto definido como tres requisitos → 2/3. La agrupación es visible y aprobada antes del cálculo. |
+| CA-G08 | RF-028/029 | Generar XLSX nuevo con detalle y resumen ordenado, fuente y motivo, texto y color de elegibilidad; abrir y cotejar datos, preservar original byte a byte. Para escritura legado, además CA-009/010/011/012/016/017/028. |
+| CA-G09 | RNF-023–029 | Ejecutar evaluación local con red deshabilitada y datos suficientes: resultados deterministas sin IA/token/GPU/costo obligatorio; registrar RSS/tiempo y comparar con pauta; no filtrar datos institucionales. |
+
+### CA-U — conversor puro (RF-030)
+
+Todos los casos son sintéticos. Comparaciones numéricas con igualdad exacta cuando representable, en otro caso math.isclose(rel_tol=1e-12, abs_tol=1e-9) como tolerancia de prueba propuesta; no usar tolerancia para convertir dimensiones incompatibles. Probar que un desbordamiento termina con ValueError, nunca inf ni cambio de resultado silencioso.
+
+| ID | RF | Entrada o escenario | Resultado esperado |
+|---|---|---|---|
+| CA-U01a | U01/U02 | (4,GB,GB); (0,GB,GB); (2.5,GB,GB) | 4, 0, 2.5 |
+| CA-U02a | U02 | -4, "4", True, inf, nan | ValueError para cada uno |
+| CA-U03a | U03/U08 | 2000 MB → GB | 2 (error actual confirmado) |
+| CA-U04a | U04 | 7 pulgadas → in; 600 ppp → dpi | 7; 600 |
+| CA-U05a | U05 | 8 Mb → MB; 1 MB → Mb | 1; 8 (primer caso falla actualmente) |
+| CA-U05b | U03/U05 | 1024 MiB → GiB; 1 GiB → GB; 1 GB → GiB | 1; 1.073741824; aprox. 0.9313225746154785 |
+| CA-U06a | U06 | 10 xyz → xyz; 10 xyz → GB | ValueError ambos (primer caso falla hoy) |
+| CA-U07a | U07 | 2000 MB → GHz | ValueError |
+| CA-U08a | U08 | 600 MHz → GHz; 1.2 kW → W; 2 años → meses; 7 in → mm | 0.6; 1200; 24; 177.8 |
+| CA-U09a | U09 | 2 GB → MB; 1 GHz → MHz; 177.8 mm → in; 1 TB → GB; 500 GB → TB | 2000; 1000; 7; 1000; 0.5 |
+| CA-U10a | U10 | 8 GB → GB | 8 |
+| CA-U11a | U11 | 1e308 TB → B (desbordamiento real) | ValueError, no infinito |
+| CA-U12a | U12 | origen/destino None, número o blanco, desconocida | ValueError descriptivo |
+| CA-U13a | U13 | llamar normalizar(v,u,destino) desde los dos consumidores existentes | mismo contrato, sin cambios del llamador |
+| CA-U14a | U14 | ppp→dpi, MHz→GHz, kW→W, años→meses, ano→meses, año→meses, cm→mm, pulgadas→mm, in→mm, mm→pulgadas, in→pulgadas | equivalencias heredadas válidas, conservar precisión |
+| CA-U15a | U15 | ipm→ppm y ppm→ipm | ValueError, no equivalencia automática |
+
+Los tres casos rojos comprobados son CA-U03a, CA-U05a (8 Mb) y CA-U06a (xyz idénticos). Ensayo TDD: registrar estos casos antes del cambio, hacerlos pasar, ejecutar todos los demás y las 16 pruebas existentes. No marcar CA-U como superado sin salida real.
+
+### CNF-U — aceptación no funcional del conversor
+
+| ID / RNF | Procedimiento / aprobación |
+|---|---|
+| CNF-U01 / RNF-U01 | Cinco procesos con 10 000 conversiones 600 MHz→GHz, suman 6000.0; mediana tiempo real ≤0,10 s. |
+| CNF-U02 / RNF-U02 | Mismas cinco pruebas, RSS máxima ≤20 MiB cada una. |
+| CNF-U03 / RNF-U03 | Inspeccionar imports: ninguna dependencia nueva obligatoria. |
+| CNF-U04 / RNF-U04 | Cero llamadas IA/tokens. |
+| CNF-U05 / RNF-U05 | No servicios de pago obligatorios. |
+| CNF-U06 / RNF-U06 | Ejecutar offline y sin GPU. |
+| CNF-U07 / RNF-U07 | Revisar separación catálogo/alias/algoritmo y ausencia de pares duplicados. |
+| CNF-U08 / RNF-U08 | Añadir una unidad de ensayo por catálogo y probar sin modificar cálculo. |
+| CNF-U09 / RNF-U09 | Repetir valores y comparar resultados idénticos. |
+| CNF-U10 / RNF-U10 | Verificar tolerancias explícitas y valores cerca de fronteras; no redondear antes de decidir. |
+| CNF-U11 / RNF-U11 | No lectura/escritura Excel/PDF ni datos reales. |
+| CNF-U12 / RNF-U12 | Ejecutar suite en Python 3.12 Linux y Windows; verificar compatibilidad histórica 3.9 si se mantiene declarada. |
+| CNF-U13 / RNF-U13 | python -m unittest discover -s tests -v → 16 pruebas anteriores OK, además de las nuevas. |
+| CNF-U14 / RNF-U14 | git diff y rama: solo archivos autorizados en rama independiente, no main. |
+| CNF-U15 / RNF-U15 | Revisión KISS: función pura sin servicio, DB ni Pint obligatorio. |
+
+Los umbrales CNF-U01/02 son objetivos de este incremento en entorno comparable, no garantía de rendimiento en cualquier máquina. Si no se cumplen, medir causas antes de modificar el diseño.
