@@ -1,4 +1,4 @@
-import math
+﻿import math
 
 UNIDADES = { "W": ("potencia", 1), "kW": ("potencia", 1000), "mW": ("potencia", 0.001), "mm": ("longitud", 1), 
     "cm": ("longitud", 10), "m": ("longitud", 1000), "pulgadas": ("longitud", 25.4), "B": ("informacion", 1), 
@@ -10,7 +10,44 @@ UNIDADES = { "W": ("potencia", 1), "kW": ("potencia", 1000), "mW": ("potencia", 
 "hojas": ("cantidad_hojas", 1),
 }
 
-ALIAS = {    "in": "pulgadas",    "inch": "pulgadas",    "inches": "pulgadas",    "pulgada": "pulgadas",    "vatio": "W",    "vatios": "W",    "watt": "W",    "watts": "W",    "año": "años",    "ano": "años",    "mes": "meses",    "year": "años",    "years": "años",    "month": "meses",    "months": "meses", "ppp": "dpi",}
+
+ALIAS = {
+    # Longitud
+    "in": "pulgadas",
+    "inch": "pulgadas",
+    "inches": "pulgadas",
+    "pulgada": "pulgadas",
+
+    # Potencia
+    "vatio": "W",
+    "vatios": "W",
+    "watt": "W",
+    "watts": "W",
+    "w": "W",
+    "kw": "kW",
+
+    # Frecuencia
+    "mhz": "MHz",
+    "ghz": "GHz",
+
+    # Tiempo
+    "año": "años",
+    "ano": "años",
+    "mes": "meses",
+    "year": "años",
+    "years": "años",
+    "month": "meses",
+    "months": "meses",
+
+    # Resolución
+    "ppp": "dpi",
+    "PPP": "dpi",
+    "DPI": "dpi",
+
+    # Velocidad
+    "PPM": "ppm",
+    "IPM": "ipm",
+}
 
 #Obliga al usuario a colocar unidades de medida
 def resolver_unidad(unidad):   
@@ -20,18 +57,25 @@ def resolver_unidad(unidad):
 	return ALIAS.get(unidad, unidad)
 
 # Asegurarse de que el usuario escriba un número adecuado
+
+
 def validar_numero(valor):
+    if type(valor) not in (int, float):
+        raise ValueError("Se esperaba un número")
 
-	if valor<0:
-		raise ValueError("El número no puede ser negativo")
-	
-	if type(valor) not in (int,float):
-		raise ValueError("Se esperaba un número")
-	
-	if not math.isfinite(valor):
-		raise ValueError("El número debe ser finito")
+    try:
+        finito = math.isfinite(valor)
+    except OverflowError:
+        raise ValueError("Número fuera del rango admitido") from None
 
-	return valor
+    if not finito:
+        raise ValueError("El número debe ser finito")
+
+    if valor < 0:
+        raise ValueError("El número no puede ser negativo")
+
+    return valor
+
 
 
 #Convertir unidades de medida en sus equivalentes
@@ -52,7 +96,8 @@ def convertir(valor, origen, destino):
 
 	if magnitud_o !=magnitud_d:
 		raise ValueError("Unidades incompatibles")
-	return valor*factor_o/factor_d
+	resultado = valor * (factor_o / factor_d)
+	return validar_numero(resultado)
 
 
 

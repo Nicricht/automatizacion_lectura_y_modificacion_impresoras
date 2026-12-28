@@ -1,6 +1,7 @@
 """Motor de reglas. No abre ni modifica Excel. Python >= 3.9."""
 import math
 import re
+from conversor_unidades import convertir
 
 # Unidades normalizadas: pulgadas, GHz, GB, dpi, mm, hojas, ppm, W, meses.
 # Los booleanos son hechos documentales, NO el resultado global de una celda.
@@ -109,21 +110,8 @@ def unidad_esperada(k):
     if k == "hojas_bond_20_lb": return "hojas"
     return {"ghz":"GHz", "meses":"meses", "pulgadas":"pulgadas"}.get(k)
 
-def normalizar(v, u, destino):
-    v = numero(v)
-    if not isinstance(u, str):
-        raise ValueError("Falta unidad")
-    u, d = u.strip().lower(), destino.lower()
-    if u == d: return v
-    factores = {("ppp","dpi"):1, ("mhz","ghz"):0.001,
-                ("kw","w"):1000, ("años","meses"):12, ("ano","meses"):12,
-                ("año","meses"):12, ("cm","mm"):10, ("pulgadas","mm"):25.4,
-                ("in","mm"):25.4, ("mm","pulgadas"):1/25.4,
-                ("in","pulgadas"):1, ("ipm","ppm"):None}
-    factor = factores.get((u,d))
-    if factor is None:
-        raise ValueError(f"Unidades incompatibles o sin equivalencia aprobada: {u}/{d}")
-    return numero(v * factor)
+def normalizar(v,u,destino):
+	return convertir(v, u, destino)
 
 def comparar(v, op, objetivo):
     if type(objetivo) is bool:
