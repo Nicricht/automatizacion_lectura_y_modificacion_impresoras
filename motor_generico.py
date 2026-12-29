@@ -1,5 +1,5 @@
 
-from reglas_evaluacion import normalizar, comparar
+from reglas_evaluacion import normalizar, comparar, evidencia
 
 from conversor_unidades import validar_numero, resolver_unidad, UNIDADES
 
@@ -33,22 +33,42 @@ def validar_requisito(requisito):
 
 
 def evaluar_requisito(requisito, hecho):
+    validar_requisito(requisito)
 
-    caracteristica = requisito.get("caracteristica")
+    if not isinstance(hecho, dict):
+        raise ValueError("Hecho inválido")
 
-    if not isinstance(caracteristica, str) or not caracteristica.strip():
-        raise ValueError("Característica requerida inválida")
+    caracteristica = requisito["caracteristica"]
 
     if caracteristica != hecho.get("caracteristica"):
         raise ValueError("Características diferentes")
 
     operador = requisito["operador"]
     objetivo = requisito["valor"]
-    unidad = requisito["unidad"]
+    unidad = requisito.get("unidad")
 
-    valor = hecho["valor"]
+    valor = hecho.get("valor")
 
     if type(objetivo) is not bool:
-        valor = normalizar(valor, hecho["unidad"], unidad)
+        valor = normalizar(valor, hecho.get("unidad"), unidad)
+    elif hecho.get("unidad") is not None:
+        raise ValueError("Un booleano no requiere unidad")
 
     return comparar(valor, operador, objetivo)
+
+def evaluar_con_evidencia(requisito, hecho):
+
+    validar_requisito(requisito)
+
+    if not isinstance(hecho, dict):
+        raise ValueError("Hecho inválido")
+
+    respaldo = evidencia(hecho)
+
+    resultado = evaluar_requisito(requisito, hecho)
+
+    return {
+        "caracteristica": requisito["caracteristica"],
+        "resultado": resultado,
+        "evidencia": respaldo
+    }
